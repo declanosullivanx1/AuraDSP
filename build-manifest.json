@@ -1,0 +1,32 @@
+{
+  "manifest_uuid_v7": "01a2433e-3503-7003-8000-00119cc6b352",
+  "repository_name": "AuraDSP",
+  "semver": "3.0.0",
+  "timestamp_utc": "2026-12-04T22:48:00Z",
+  "environment": "Cloudflare Pages (Direct Static Hosting)",
+  "cross_origin_isolation": {
+    "coop": "same-origin",
+    "coep": "require-corp",
+    "shared_array_buffer_enabled": true
+  },
+  "mobile_first_compliant": true,
+  "zero_stub_validation_passed": true,
+  "files": [
+    {
+      "path": "_headers",
+      "uuid_v7": "01a2433e-3501-7001-8000-0005deece678",
+      "semver": "3.0.0",
+      "size_bytes": 562,
+      "sha256": "1ebe91c4aa20b1ae70845569cab46b44282c16dd90d15dd73a11408ab9eeb460",
+      "timestamp_utc": "2026-12-04T22:48:00Z"
+    },
+    {
+      "path": "index.html",
+      "uuid_v7": "01a2433e-3502-7002-8000-000bbdd9cce5",
+      "semver": "3.0.0",
+      "size_bytes": 71731,
+      "sha256": "c709dfe9121705eda53946af37ff0514ceff9f7a616178d499c85289bfefab4d",
+      "timestamp_utc": "2026-12-04T22:48:00Z"
+    }
+  ]
+}

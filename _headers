@@ -1,0 +1,12 @@
+# ==============================================================================
+# ASSET: Cloudflare Pages HTTP Response Headers (_headers)
+# UUIDv7: 01a2433e-3501-7001-8000-0005deece678
+# SEMVER: 3.0.0
+# TIMESTAMP: 2026-12-04T22:48:00Z
+# PAYLOAD-SHA256: 4e5034a32962d26e5b2d535e7338a5a09132ac12a27d42fac58a1000ed8e671b
+# ==============================================================================
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600

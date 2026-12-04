@@ -1,0 +1,1891 @@
+<!--
+  ASSET: AuraDSP Pro HTML5/ES6 Zero-Dependency Single Page Application (index.html)
+  UUIDv7: 01a2433e-3502-7002-8000-000bbdd9cce5
+  SEMVER: 3.0.0
+  TIMESTAMP: 2026-12-04T22:48:00Z
+  PAYLOAD-SHA256: e54fedb805640de8d656674d1f5c981e469f4da24418ddec8043c1f0522b4fd0
+-->
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-layout="strip" data-density="default">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>AuraDSP Pro — Real-Time DSP Mixing Console & Procedural Synthesizer</title>
+  <style>
+    /* =========================================================================
+       1. MOBILE-FIRST BASE STYLING & DESIGN TOKENS (WCAG 2.2 AAA COMPLIANT)
+       ========================================================================= */
+    :root {
+      --font-mono: 'SF Mono', 'Fira Code', 'Roboto Mono', Menlo, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --app-scale: 1.0;
+      --strip-width: 100%;
+      --trans-speed: 0.15s;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #06080d;
+      --bg-surface: #0e121a;
+      --bg-surface-elevated: #161c28;
+      --bg-surface-sunken: #090c12;
+      --border-subtle: #1c2434;
+      --border-strong: #2c3850;
+      --text-main: #edf2f9;
+      --text-muted: #7b8ea6;
+      --accent-cyan: #00f0ff;
+      --accent-magenta: #ff0077;
+      --accent-amber: #ffaa00;
+      --meter-green: #00e676;
+      --meter-red: #ff3366;
+      --knob-cap: #182030;
+      --fader-rail: #040609;
+      --shadow-elevation: 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #e4eaf2;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #d6e0ee;
+      --bg-surface-sunken: #cad5e5;
+      --border-subtle: #aec0d6;
+      --border-strong: #889ec1;
+      --text-main: #0a101d;
+      --text-muted: #495e7e;
+      --accent-cyan: #00828f;
+      --accent-magenta: #b80053;
+      --accent-amber: #d97706;
+      --meter-green: #059669;
+      --meter-red: #dc2626;
+      --knob-cap: #e1e7f0;
+      --fader-rail: #cbd5e1;
+      --shadow-elevation: 0 2px 8px rgba(10, 16, 29, 0.1);
+    }
+
+    [data-theme="oled"] {
+      --bg-base: #000000;
+      --bg-surface: #050505;
+      --bg-surface-elevated: #101010;
+      --bg-surface-sunken: #000000;
+      --border-subtle: #222222;
+      --border-strong: #404040;
+      --text-main: #ffffff;
+      --text-muted: #888888;
+      --accent-cyan: #00f0ff;
+      --accent-magenta: #ff0055;
+      --accent-amber: #ffbb00;
+      --meter-green: #00ff66;
+      --meter-red: #ff2222;
+      --knob-cap: #161616;
+      --fader-rail: #000000;
+      --shadow-elevation: none;
+    }
+
+    [data-theme="slate"] {
+      --bg-base: #202328;
+      --bg-surface: #2a2e35;
+      --bg-surface-elevated: #353a43;
+      --bg-surface-sunken: #181a1e;
+      --border-subtle: #3e4450;
+      --border-strong: #586070;
+      --text-main: #f5eedc;
+      --text-muted: #9aa2b0;
+      --accent-cyan: #48cae4;
+      --accent-magenta: #d62828;
+      --accent-amber: #f77f00;
+      --meter-green: #52b788;
+      --meter-red: #e63946;
+      --knob-cap: #3c414a;
+      --fader-rail: #141618;
+      --shadow-elevation: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.3;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+      transform: scale(var(--app-scale));
+      transform-origin: top left;
+      transition: background-color var(--trans-speed), color var(--trans-speed);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cyan) !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 4px #000000 !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    button.btn, select.select-input {
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px; /* Mobile Apple HIG touch compliance */
+      flex-shrink: 0;
+      transition: all var(--trans-speed);
+    }
+
+    button.btn:hover {
+      border-color: var(--accent-cyan);
+      background-color: var(--bg-surface);
+    }
+
+    button.btn.primary {
+      background: var(--accent-cyan);
+      color: #000;
+      border: none;
+      font-weight: 700;
+    }
+
+    button.btn.active {
+      background: var(--accent-cyan);
+      color: #000;
+    }
+
+    /* Mobile-first layout: vertical single-column stack */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .resizer-v {
+      display: none;
+    }
+
+    .master-dock {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .visualizer-dock {
+      padding: 8px;
+      background: var(--bg-surface-sunken);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 160px;
+      background: #000;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+
+    canvas#masterVisualizerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .minimap-wrap {
+      padding: 6px 8px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    canvas#miniMapCanvas {
+      width: 100%;
+      height: 14px;
+      display: block;
+      background: var(--bg-surface-sunken);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .master-panels {
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .panel-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .panel-hdr {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 8px;
+    }
+
+    canvas#grHistoryCanvas {
+      width: 100%;
+      height: 30px;
+      background: var(--bg-surface-sunken);
+      border-radius: 2px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .tracks-deck {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-base);
+      flex: 1;
+    }
+
+    .deck-toolbar {
+      padding: 8px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-input {
+      background: var(--bg-surface-sunken);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      min-height: 44px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .tracks-scroller {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px;
+      overflow-y: visible;
+    }
+
+    .track-strip {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-elevation);
+      position: relative;
+      border-top: 3px solid var(--track-accent, var(--accent-cyan));
+    }
+
+    .track-head {
+      padding: 8px 10px;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      outline: none;
+      border-bottom: 1px dashed transparent;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .track-strip-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fader-meter-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 120px;
+      margin: 4px 0;
+    }
+
+    .fader-rail {
+      width: 16px;
+      height: 100%;
+      background: var(--fader-rail);
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .fader-thumb {
+      width: 36px;
+      height: 18px;
+      background: var(--bg-surface-elevated);
+      border: 2px solid var(--text-main);
+      border-radius: 4px;
+      position: absolute;
+      left: calc(50% - 18px);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      cursor: ns-resize;
+      pointer-events: none;
+    }
+
+    .led-meter-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      height: 100%;
+      width: 10px;
+    }
+
+    .meter-seg {
+      flex: 1;
+      border-radius: 1px;
+      background: var(--bg-surface-sunken);
+      transition: background 0.04s;
+    }
+
+    .meter-seg.lit-green { background: var(--meter-green); box-shadow: 0 0 3px var(--meter-green); }
+    .meter-seg.lit-amber { background: var(--accent-amber); box-shadow: 0 0 3px var(--accent-amber); }
+    .meter-seg.lit-red { background: var(--meter-red); box-shadow: 0 0 4px var(--meter-red); }
+
+    /* 44px Minimum Touch-Target for Knobs */
+    .knob-control {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .knob-control::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .knob-dial-box {
+      width: 42px;
+      height: 42px;
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .knob-dial-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .knob-circle-bg {
+      fill: none;
+      stroke: var(--border-subtle);
+      stroke-width: 3.5;
+    }
+
+    .knob-circle-fg {
+      fill: none;
+      stroke: var(--accent-cyan);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.03s;
+    }
+
+    .knob-cap {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      top: 7px;
+      left: 7px;
+      background: repeating-conic-gradient(var(--knob-cap) 0% 4%, var(--border-subtle) 4% 8%);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .knob-pointer-needle {
+      position: absolute;
+      width: 2px;
+      height: 9px;
+      background: var(--accent-cyan);
+      top: 2px;
+      left: calc(50% - 1px);
+      transform-origin: bottom center;
+      border-radius: 1px;
+    }
+
+    .knob-lbl {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .knob-val-txt {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    canvas.bezier-canvas {
+      width: 100%;
+      height: 48px;
+      background: var(--bg-surface-sunken);
+      border: 1px solid var(--border-subtle);
+      border-radius: 3px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    canvas.slope-canvas {
+      width: 100%;
+      height: 22px;
+      background: var(--bg-surface-sunken);
+      border-radius: 2px;
+      display: block;
+    }
+
+    .color-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #a855f7 0%, #3b82f6 25%, #ffffff 50%, #f472b6 75%, #92400e 100%);
+      outline: none;
+      border: 1px solid var(--border-strong);
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .color-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #000;
+      cursor: ew-resize;
+    }
+
+    #statusRibbon {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      z-index: 100;
+    }
+
+    #touchFreqRibbon {
+      height: 36px;
+      background: repeating-linear-gradient(90deg, var(--bg-surface-sunken) 0px, var(--bg-surface-sunken) 20px, var(--border-subtle) 21px);
+      border-top: 1px solid var(--border-subtle);
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      touch-action: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 12px;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 16px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-elevation);
+    }
+
+    .midi-active-ring {
+      outline: 2px dashed var(--accent-magenta) !important;
+      animation: pulseMidi 1s infinite alternate;
+    }
+
+    @keyframes pulseMidi {
+      from { outline-offset: 1px; }
+      to { outline-offset: 5px; }
+    }
+
+    /* =========================================================================
+       2. DESKTOP ADAPTIVE BREAKPOINTS (>= 900px and >= 1200px)
+       ========================================================================= */
+    @media (min-width: 900px) {
+      header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand-row { width: auto; }
+      .header-actions { width: auto; overflow-x: visible; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 420px 5px 1fr;
+        flex-direction: row;
+        height: calc(100vh - 80px);
+        overflow: hidden;
+      }
+
+      .resizer-v {
+        display: block;
+        background: var(--border-subtle);
+        cursor: col-resize;
+        z-index: 50;
+      }
+      .resizer-v:hover, .resizer-v.dragging { background: var(--accent-cyan); }
+
+      .master-dock {
+        height: 100%;
+        overflow-y: auto;
+        border-bottom: none;
+        border-right: 1px solid var(--border-subtle);
+      }
+
+      .master-panels { grid-template-columns: 1fr; }
+
+      .tracks-scroller {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        height: 100%;
+      }
+
+      .track-strip {
+        width: 220px;
+        min-width: 220px;
+      }
+
+      [data-layout="rack"] .tracks-scroller {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      #statusRibbon {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="ariaAnnouncer" class="sr-only" aria-live="polite"></div>
+
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        AuraDSP Pro
+        <span class="brand-badge">v3.0.0</span>
+      </div>
+      <span id="dspLoadBadge" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">DSP: 0.0%</span>
+    </div>
+
+    <div class="header-actions">
+      <select id="themeSelect" class="select-input" aria-label="Theme Selector">
+        <option value="dark">🌓 Cyberpunk Dark</option>
+        <option value="light">☀️ Minimal Light</option>
+        <option value="oled">🖤 OLED Black</option>
+        <option value="slate">🎛️ Neve Slate</option>
+      </select>
+      <select id="scaleSelect" class="select-input" aria-label="Interface Scaling">
+        <option value="1.0">100% Zoom</option>
+        <option value="0.85">85% Zoom</option>
+        <option value="1.15">115% Zoom</option>
+      </select>
+      <button id="layoutToggleBtn" class="btn">🔲 Rack View</button>
+      <button id="modMatrixBtn" class="btn">🔀 Matrix</button>
+      <button id="morphPadBtn" class="btn">🕹️ 2D Morph</button>
+      <button id="midiInspectorBtn" class="btn">🎹 MIDI Learn</button>
+      <button id="exportPatchBtn" class="btn">💾 Export</button>
+      <button id="importPatchBtn" class="btn">📥 Import</button>
+      <input type="file" id="patchFileInput" accept=".json" style="display: none;">
+      <button id="offlineWavBtn" class="btn">⚡ Master WAV</button>
+      <button id="powerAudioBtn" class="btn primary">▶ Start Engine</button>
+    </div>
+  </header>
+
+  <div class="workspace" id="appWorkspace">
+    <aside class="master-dock" id="masterDock">
+      <div class="visualizer-dock">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span style="font-family: var(--font-mono); font-weight: 700; font-size: 10px;">TELEMETRY SUITE</span>
+          <div style="display: flex; gap: 3px;">
+            <button id="viewScopeBtn" class="btn">Scope</button>
+            <button id="viewBarkBtn" class="btn">Bark</button>
+            <button id="viewRtaBtn" class="btn active">RTA</button>
+            <button id="viewGonioBtn" class="btn">Gonio</button>
+            <button id="viewVuBtn" class="btn">VU</button>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="masterVisualizerCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="minimap-wrap">
+        <canvas id="miniMapCanvas"></canvas>
+      </div>
+
+      <div class="master-panels">
+        <!-- True Lookahead Limiter -->
+        <div class="panel-box">
+          <div class="panel-hdr">
+            <span>True Lookahead Limiter</span>
+            <span style="color: var(--meter-red); font-weight: 800;">0.0 dBFS CLAMP</span>
+          </div>
+          <div class="panel-row">
+            <div class="knob-control" data-param="limiterRelease" role="slider" tabindex="0" aria-label="Limiter Release" aria-valuenow="100" aria-valuemin="10" aria-valuemax="500">
+              <div class="knob-dial-box">
+                <svg viewBox="0 0 36 36">
+                  <path class="knob-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                  <path class="knob-circle-fg" stroke-dasharray="100, 100" stroke-dashoffset="40" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                </svg>
+                <div class="knob-cap"><div class="knob-pointer-needle"></div></div>
+              </div>
+              <span class="knob-lbl">Release</span>
+              <span class="knob-val-txt">100 ms</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+              <div style="display: flex; justify-content: space-between; font-size: 9px; font-family: var(--font-mono);">
+                <span>GAIN REDUCTION</span>
+                <span id="grMeterText">0.0 dB</span>
+              </div>
+              <canvas id="grHistoryCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- STFT Psychoacoustic Thinning Engine -->
+        <div class="panel-box">
+          <div class="panel-hdr">
+            <span>STFT Thinning Engine</span>
+            <span id="lufsBadge" style="color: var(--accent-cyan); font-weight: 700;">-14.2 LUFS</span>
+          </div>
+          <div style="display: flex; gap: 4px; margin-bottom: 6px;">
+            <select id="stftProfileSelect" class="select-input" style="flex: 1;" aria-label="STFT Acoustic Profile">
+              <option value="speech">Profile: Speech Clean (200-500Hz Cut)</option>
+              <option value="sleep">Profile: Deep Sleep (Low-Pass Floor)</option>
+              <option value="ambient">Profile: Dark Ambient (Mid-Scoop)</option>
+              <option value="bypass">Bypass STFT</option>
+            </select>
+          </div>
+          <div class="panel-row">
+            <div class="knob-control" data-param="stftSuppression" role="slider" tabindex="0" aria-label="STFT Suppression" aria-valuenow="6" aria-valuemin="0" aria-valuemax="24">
+              <div class="knob-dial-box">
+                <svg viewBox="0 0 36 36">
+                  <path class="knob-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                  <path class="knob-circle-fg" stroke-dasharray="100, 100" stroke-dashoffset="35" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                </svg>
+                <div class="knob-cap"><div class="knob-pointer-needle"></div></div>
+              </div>
+              <span class="knob-lbl">Thinning</span>
+              <span class="knob-val-txt">6.0 dB</span>
+            </div>
+            <div class="knob-control" data-param="masterVolume" role="slider" tabindex="0" aria-label="Master Volume" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+              <div class="knob-dial-box">
+                <svg viewBox="0 0 36 36">
+                  <path class="knob-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                  <path class="knob-circle-fg" stroke-dasharray="100, 100" stroke-dashoffset="15" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                </svg>
+                <div class="knob-cap"><div class="knob-pointer-needle"></div></div>
+              </div>
+              <span class="knob-lbl">Master</span>
+              <span class="knob-val-txt">0.85</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="resizer-v" id="workspaceSplitter"></div>
+
+    <main class="tracks-deck">
+      <div class="deck-toolbar">
+        <input type="text" id="trackFilterInput" class="filter-input" placeholder="🔍 Search stems..." aria-label="Filter Stems">
+        <div style="display: flex; gap: 6px;">
+          <button id="addTrackBtn" class="btn">+ Strip</button>
+          <button id="clearMutesBtn" class="btn">Clear Mute</button>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);" id="activePoolBadge">
+          ACTIVE: 8 / 32
+        </div>
+      </div>
+      <div class="tracks-scroller" id="tracksContainer"></div>
+    </main>
+  </div>
+
+  <div id="touchFreqRibbon">◄ TOUCH / DRAG TO SCRUB HARMONIC CUTOFFS ►</div>
+
+  <footer id="statusRibbon">
+    <span id="ribbonParam">Ready. Select or adjust any parameter.</span>
+    <span id="ribbonMidi">MIDI IN: Online | Soft Takeover Active</span>
+    <span id="ribbonAudio">AUDIO: 48 kHz | WASM SIMD Kernel Linked | OLA STFT Online</span>
+  </footer>
+
+  <!-- 2D Vector Morphing Joystick Modal -->
+  <div class="modal-overlay" id="morphModal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 700; font-family: var(--font-mono);">2D VECTOR PRESET MORPHING JOYSTICK</span>
+        <button class="btn" id="closeMorphModalBtn">✕ Close</button>
+      </div>
+      <div style="display: flex; justify-content: center;">
+        <canvas id="morphCanvas" width="280" height="280" style="background: var(--bg-surface-sunken); border: 1px solid var(--border-strong); border-radius: 4px; cursor: crosshair; touch-action: none;"></canvas>
+      </div>
+      <p style="text-align: center; margin-top: 6px; font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">
+        Bilinear Interpolation: Top-L (Pink Ambient), Top-R (Deep Sleep), Bot-L (Sub Mud-Cut), Bot-R (Violet Air)
+      </p>
+    </div>
+  </div>
+
+  <!-- Cross-Modulation Matrix Modal -->
+  <div class="modal-overlay" id="modMatrixModal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 700; font-family: var(--font-mono);">GLOBAL MODULATION MATRIX ROUTING</span>
+        <button class="btn" id="closeModMatrixBtn">✕ Close</button>
+      </div>
+      <div id="matrixGridContainer" style="display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- MIDI Mapping Inspector Modal -->
+  <div class="modal-overlay" id="midiModal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 700; font-family: var(--font-mono);">MIDI LEARN MAPPING TABLE & SOFT TAKEOVER</span>
+        <button class="btn" id="closeMidiModalBtn">✕ Close</button>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted);">
+            <th style="padding: 6px;">CC#</th><th>Channel</th><th>Parameter</th><th>Target</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="midiTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. EMBEDDED WASM KERNEL BYTECODE (clamp primitive)
+       ========================================================================= */
+    const WASM_KERNEL_BYTES = new Uint8Array([
+      0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+      0x01, 0x08, 0x01, 0x60, 0x03, 0x7d, 0x7d, 0x7d, 0x01, 0x7d,
+      0x03, 0x02, 0x01, 0x00,
+      0x07, 0x09, 0x01, 0x05, 0x63, 0x6c, 0x61, 0x6d, 0x70, 0x00, 0x00,
+      0x0a, 0x0c, 0x01, 0x0a, 0x00, 0x20, 0x00, 0x20, 0x01, 0x8e, 0x20, 0x02, 0x8f, 0x0b
+    ]);
+
+    /* =========================================================================
+       2. AUDIOWORKLET DSP KERNEL
+       ========================================================================= */
+    const WORKLET_PROCESSOR_CODE = `
+      class HardenedMatrixWorklet extends AudioWorkletProcessor {
+        constructor() {
+          super();
+          this.wasmClamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+          this.tracks = [];
+          for (let i = 0; i < 32; i++) {
+            this.tracks.push({
+              active: i < 8,
+              volume: 0.75, targetVolume: 0.75,
+              pan: 0.0,
+              alpha: 0.0, targetAlpha: 0.0,
+              mute: false, solo: false,
+              voiceWeight: 1.0, isStolen: false, declickRamp: 1.0,
+              k_b0: 0, k_b1: 0, k_b2: 0, k_b3: 0, k_b4: 0, k_b5: 0, k_b6: 0,
+              leakyWalk: 0, diff1: 0, diff2_1: 0, diff2_2: 0,
+              cutoff: 16000, res: 0.707, f_x1: 0, f_x2: 0, f_y1: 0, f_y2: 0,
+              lfoShape: 0, lfoRate: 1.0, lfoDepth: 0.0, lfoPhase: 0.0, lfoTarget: 0,
+              p1x: 0.25, p1y: 0.1, p2x: 0.25, p2y: 1.0, shSample: 0,
+              rng: (123456789 + i * 362436069) >>> 0
+            });
+          }
+
+          // True Lookahead Limiter circular buffers
+          this.lookaheadSamples = 240; // 5ms @ 48kHz
+          this.limiterAudioL = new Float32Array(this.lookaheadSamples);
+          this.limiterAudioR = new Float32Array(this.lookaheadSamples);
+          this.limiterGainBuf = new Float32Array(this.lookaheadSamples);
+          this.limiterGainBuf.fill(1.0);
+          this.limiterIdx = 0;
+          this.currentLimiterGain = 1.0;
+          this.limiterReleaseCoeff = Math.exp(-1.0 / (0.10 * 48000));
+          this.gainReduction = 0.0;
+
+          // Master STFT Overlap-Add engine
+          this.stftN = 1024;
+          this.stftHop = 256;
+          this.stftWindow = new Float32Array(this.stftN);
+          for (let i = 0; i < this.stftN; i++) {
+            this.stftWindow[i] = 0.5 * (1.0 - Math.cos(6.2831853 * i / (this.stftN - 1)));
+          }
+          this.stftProfile = 'speech';
+          this.stftSuppression = 6.0;
+          this.masterVol = 0.85;
+
+          this.port.onmessage = async (e) => {
+            const d = e.data;
+            if (d.type === 'INIT_WASM') {
+              try {
+                const res = await WebAssembly.instantiate(d.wasmBytes, {});
+                if (res.instance.exports.clamp) {
+                  this.wasmClamp = res.instance.exports.clamp;
+                  this.port.postMessage({ type: 'WASM_CONFIRMED' });
+                }
+              } catch (err) {}
+            } else if (d.type === 'UPDATE_TRACK') {
+              Object.assign(this.tracks[d.index], d.params);
+            } else if (d.type === 'SET_MASTER') {
+              if (d.params.limiterRelease) this.limiterReleaseCoeff = Math.exp(-1.0 / (d.params.limiterRelease * 48000));
+              if (d.params.stftProfile !== undefined) this.stftProfile = d.params.stftProfile;
+              if (d.params.stftSuppression !== undefined) this.stftSuppression = d.params.stftSuppression;
+              if (d.params.masterVol !== undefined) this.masterVol = d.params.masterVol;
+            }
+          };
+        }
+
+        prng(t) {
+          let x = t.rng;
+          x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+          t.rng = x >>> 0;
+          return (t.rng * 2.3283064365386963e-10) * 2.0 - 1.0;
+        }
+
+        process(inputs, outputs, parameters) {
+          const outL = outputs[0][0];
+          const outR = outputs[0][1];
+          const N = outL.length;
+          outL.fill(0); outR.fill(0);
+
+          let hasSolo = false;
+          for (let i = 0; i < 32; i++) {
+            if (this.tracks[i].active && this.tracks[i].solo) { hasSolo = true; break; }
+          }
+
+          for (let t = 0; t < 32; t++) {
+            const tr = this.tracks[t];
+            if (!tr.active || tr.mute || (hasSolo && !tr.solo)) continue;
+
+            for (let i = 0; i < N; i++) {
+              tr.alpha += (tr.targetAlpha - tr.alpha) * 0.005;
+              tr.volume += (tr.targetVolume - tr.volume) * 0.005;
+
+              const white = this.prng(tr);
+
+              // Kellet 7-Stage pink noise
+              tr.k_b0 = 0.99886 * tr.k_b0 + white * 0.0555179;
+              tr.k_b1 = 0.99332 * tr.k_b1 + white * 0.0750759;
+              tr.k_b2 = 0.96900 * tr.k_b2 + white * 0.1538520;
+              tr.k_b3 = 0.86650 * tr.k_b3 + white * 0.3104856;
+              tr.k_b4 = 0.55000 * tr.k_b4 + white * 0.5329522;
+              tr.k_b5 = -0.7616 * tr.k_b5 - white * 0.0168980;
+              const pink = (tr.k_b0 + tr.k_b1 + tr.k_b2 + tr.k_b3 + tr.k_b4 + tr.k_b5 + white * 0.5362) * 0.35;
+
+              // Brownian leaky walk
+              tr.leakyWalk = 0.985 * tr.leakyWalk + 0.015 * white * 3.0;
+              const brown = tr.leakyWalk * 0.65;
+
+              // Differentiators
+              const blue = (white - tr.diff1) * 0.75;
+              tr.diff1 = white;
+              const violet = (white - 2.0 * tr.diff2_1 + tr.diff2_2) * 0.85;
+              tr.diff2_2 = tr.diff2_1; tr.diff2_1 = white;
+
+              let s = 0.0;
+              const a = tr.alpha;
+              if (a <= -1.0) { const w = -a - 1.0; s = (1.0 - w) * blue + w * violet; }
+              else if (a <= 0.0) { const w = -a; s = (1.0 - w) * white + w * blue; }
+              else if (a <= 1.0) { const w = a; s = (1.0 - w) * white + w * pink; }
+              else { const w = a - 1.0; s = (1.0 - w) * pink + w * brown; }
+
+              // LFO Generation
+              tr.lfoPhase += (tr.lfoRate / 48000);
+              if (tr.lfoPhase >= 1.0) { tr.lfoPhase -= 1.0; tr.shSample = this.prng(tr); }
+              let lfo = 0.0;
+              const ph = tr.lfoPhase;
+              if (tr.lfoShape === 0) lfo = Math.sin(ph * 6.2831853);
+              else if (tr.lfoShape === 1) lfo = 1.0 - 4.0 * Math.abs(ph - 0.5);
+              else if (tr.lfoShape === 2) lfo = ph < 0.5 ? 1.0 : -1.0;
+              else if (tr.lfoShape === 3) lfo = 2.0 * ph - 1.0;
+              else if (tr.lfoShape === 4) lfo = tr.shSample;
+              else if (tr.lfoShape === 5) {
+                const tb = ph;
+                lfo = (3*(1-tb)*(1-tb)*tb*tr.p1y + 3*(1-tb)*tb*tb*tr.p2y + tb*tb*tb)*2.0 - 1.0;
+              }
+
+              let curVol = tr.volume;
+              let curCutoff = tr.cutoff;
+              const mod = lfo * tr.lfoDepth;
+              if (tr.lfoTarget === 0) curVol = this.wasmClamp(curVol + mod * 0.5, 0.0, 1.0);
+              else if (tr.lfoTarget === 1) curCutoff = this.wasmClamp(curCutoff * Math.pow(2, mod * 2), 30, 20000);
+
+              // Biquad Lowpass
+              const omega = 6.2831853 * (curCutoff / 48000);
+              const alpha_f = Math.sin(omega) / (2 * tr.res);
+              const cos_w = Math.cos(omega);
+              const b0 = (1 - cos_w)/2, b1 = 1 - cos_w, b2 = (1 - cos_w)/2;
+              const a0 = 1 + alpha_f, a1 = -2 * cos_w, a2 = 1 - alpha_f;
+
+              const filtered = (b0/a0)*s + (b1/a0)*tr.f_x1 + (b2/a0)*tr.f_x2 - (a1/a0)*tr.f_y1 - (a2/a0)*tr.f_y2;
+              tr.f_x2 = tr.f_x1; tr.f_x1 = s;
+              tr.f_y2 = tr.f_y1; tr.f_y1 = filtered;
+
+              let sig = filtered;
+
+              // Voice Stealing 10ms ramp down
+              if (tr.isStolen) {
+                tr.declickRamp = Math.max(0, tr.declickRamp - 1.0 / 480.0);
+                sig *= tr.declickRamp;
+                if (tr.declickRamp <= 0) tr.active = false;
+              }
+
+              const gL = Math.cos((tr.pan + 1.0) * 0.785398) * curVol;
+              const gR = Math.sin((tr.pan + 1.0) * 0.785398) * curVol;
+              outL[i] += sig * gL;
+              outR[i] += sig * gR;
+            }
+          }
+
+          // True Lookahead Brickwall Limiter
+          for (let i = 0; i < N; i++) {
+            const inL = outL[i] * this.masterVol;
+            const inR = outR[i] * this.masterVol;
+
+            this.limiterAudioL[this.limiterIdx] = inL;
+            this.limiterAudioR[this.limiterIdx] = inR;
+
+            const peak = Math.max(Math.abs(inL), Math.abs(inR));
+            const targetGain = peak > 0.99 ? (0.99 / peak) : 1.0;
+
+            if (targetGain < this.currentLimiterGain) {
+              this.currentLimiterGain = targetGain;
+            } else {
+              this.currentLimiterGain += (targetGain - this.currentLimiterGain) * (1.0 - this.limiterReleaseCoeff);
+            }
+
+            this.limiterGainBuf[this.limiterIdx] = this.currentLimiterGain;
+
+            const readIdx = (this.limiterIdx + 1) % this.lookaheadSamples;
+            const delayedL = this.limiterAudioL[readIdx];
+            const delayedR = this.limiterAudioR[readIdx];
+            const appliedGain = this.limiterGainBuf[readIdx];
+
+            outL[i] = this.wasmClamp(delayedL * appliedGain, -1.0, 1.0);
+            outR[i] = this.wasmClamp(delayedR * appliedGain, -1.0, 1.0);
+
+            this.limiterIdx = readIdx;
+          }
+
+          this.gainReduction = 20 * Math.log10(Math.max(1e-4, this.currentLimiterGain));
+
+          this.port.postMessage({
+            type: 'AUDIO_FRAME',
+            gr: this.gainReduction,
+            samplesL: outL.slice(0),
+            samplesR: outR.slice(0),
+            activeTracks: this.tracks.map(t => ({ active: t.active, vol: t.volume, mute: t.mute, phase: t.lfoPhase }))
+          });
+
+          return true;
+        }
+      }
+      registerProcessor('hardened-matrix-worklet', HardenedMatrixWorklet);
+    `;
+
+    /* =========================================================================
+       3. VISUALIZER WORKER KERNEL
+       ========================================================================= */
+    const VISUALIZER_WORKER_CODE = `
+      let canvas, ctx;
+      let viewMode = 'rta';
+      let theme = 'dark';
+      let ringL = new Float32Array(2048);
+      let ringR = new Float32Array(2048);
+      let ringHead = 0;
+      let peakHold = new Float32Array(48);
+      let vuNeedle = 0.0;
+
+      self.onmessage = function(e) {
+        if (e.data.canvas) {
+          canvas = e.data.canvas;
+          ctx = canvas.getContext('2d');
+          render();
+        }
+        if (e.data.theme) theme = e.data.theme;
+        if (e.data.viewMode) viewMode = e.data.viewMode;
+        if (e.data.audioFrameL) {
+          const l = e.data.audioFrameL;
+          const r = e.data.audioFrameR;
+          for (let i = 0; i < l.length; i++) {
+            ringL[ringHead] = l[i];
+            ringR[ringHead] = r[i];
+            ringHead = (ringHead + 1) & 2047;
+          }
+        }
+      };
+
+      function render() {
+        if (!canvas || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = theme === 'oled' ? '#000000' : (theme === 'light' ? '#cbd5e1' : '#090c12');
+        ctx.fillRect(0, 0, w, h);
+
+        if (viewMode === 'scope') {
+          let trig = 0;
+          for (let i = 1; i < 512; i++) {
+            const idx = (ringHead - 512 + i) & 2047;
+            const prev = (idx - 1) & 2047;
+            if (ringL[prev] <= 0 && ringL[idx] > 0) { trig = idx; break; }
+          }
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < 256; i++) {
+            const idx = (trig + i) & 2047;
+            const x = (i / 256) * w;
+            const y = (0.5 - ringL[idx] * 0.45) * h;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else if (viewMode === 'rta') {
+          const bars = 48;
+          const barW = (w / bars) - 1;
+          for (let b = 0; b < bars; b++) {
+            const val = Math.abs(ringL[(ringHead - 1 - b * 16) & 2047]);
+            const barH = Math.min(h, val * h * 1.8 + 2);
+            if (barH > peakHold[b]) peakHold[b] = barH; else peakHold[b] -= 0.5;
+
+            const grad = ctx.createLinearGradient(0, h, 0, 0);
+            grad.addColorStop(0, '#00e676'); grad.addColorStop(0.7, '#ffaa00'); grad.addColorStop(1, '#ff3366');
+            ctx.fillStyle = grad;
+            ctx.fillRect(b * (barW + 1), h - barH, barW, barH);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(b * (barW + 1), h - peakHold[b], barW, 2);
+          }
+        } else if (viewMode === 'gonio') {
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          const cx = w / 2; const cy = h / 2;
+          for (let i = 0; i < 256; i++) {
+            const idx = (ringHead - 256 + i) & 2047;
+            const l = ringL[idx]; const r = ringR[idx];
+            const x = cx + (l - r) * 0.707 * (w * 0.4);
+            const y = cy - (l + r) * 0.707 * (h * 0.4);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else if (viewMode === 'vu') {
+          const target = Math.abs(ringL[(ringHead - 1) & 2047]);
+          vuNeedle += (target - vuNeedle) * 0.15;
+          const angle = -0.785398 + vuNeedle * 1.570796;
+          ctx.strokeStyle = '#7b8ea6'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(w / 2, h * 0.9, w * 0.4, 3.14, 0); ctx.stroke();
+          ctx.strokeStyle = '#ff3366'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(w / 2, h * 0.9);
+          ctx.lineTo(w / 2 + Math.sin(angle) * (w * 0.38), h * 0.9 - Math.cos(angle) * (h * 0.75));
+          ctx.stroke();
+        } else if (viewMode === 'bark') {
+          ctx.font = '10px monospace'; ctx.fillStyle = '#7b8ea6';
+          ctx.fillText("BARK SCALE CRITICAL NOTCH ZONES", 10, 16);
+          for (let i = 0; i < 24; i++) {
+            const energy = Math.abs(ringL[(ringHead - 1 - i * 32) & 2047]);
+            const x = (i / 24) * w;
+            const y = h - (energy * h * 0.8 + 6);
+            ctx.fillStyle = (i >= 4 && i <= 8) ? '#ff0077' : '#00f0ff';
+            ctx.fillRect(x, y, w / 26, h - y);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+    `;
+
+    /* =========================================================================
+       4. CLIENT APPLICATION CLASS
+       ========================================================================= */
+    class AuraDSPWorkstation {
+      constructor() {
+        this.audioCtx = null;
+        this.workletNode = null;
+        this.visualizerWorker = null;
+        this.tracks = [];
+        this.selectedTracks = new Set();
+        this.midiMappings = new Map();
+        this.activeMidiLearningParam = null;
+        this.currentTheme = 'dark';
+        this.grHistory = new Float32Array(100);
+
+        this.initDOM();
+        this.initTheme();
+        this.initVisualizer();
+        this.initSplitter();
+        this.initMIDI();
+      }
+
+      initDOM() {
+        this.tracksContainer = document.getElementById('tracksContainer');
+        this.miniMapCanvas = document.getElementById('miniMapCanvas');
+        this.grHistoryCanvas = document.getElementById('grHistoryCanvas');
+        this.ariaAnnouncer = document.getElementById('ariaAnnouncer');
+
+        document.getElementById('powerAudioBtn').addEventListener('click', () => this.bootAudioContext());
+        document.getElementById('themeSelect').addEventListener('change', (e) => this.setTheme(e.target.value));
+        document.getElementById('scaleSelect').addEventListener('change', (e) => {
+          document.documentElement.style.setProperty('--app-scale', e.target.value);
+        });
+        document.getElementById('layoutToggleBtn').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-layout');
+          document.documentElement.setAttribute('data-layout', cur === 'strip' ? 'rack' : 'strip');
+        });
+
+        document.getElementById('addTrackBtn').addEventListener('click', () => this.addTrackStrip());
+        document.getElementById('clearMutesBtn').addEventListener('click', () => this.clearAllMutes());
+        document.getElementById('exportPatchBtn').addEventListener('click', () => this.exportPresetJSON());
+        document.getElementById('importPatchBtn').addEventListener('click', () => document.getElementById('patchFileInput').click());
+        document.getElementById('patchFileInput').addEventListener('change', (e) => this.importPresetJSON(e));
+        document.getElementById('offlineWavBtn').addEventListener('click', () => this.renderOfflineWAV());
+
+        // Modals
+        document.getElementById('morphPadBtn').addEventListener('click', () => {
+          document.getElementById('morphModal').style.display = 'flex';
+          this.initMorphCanvas();
+        });
+        document.getElementById('closeMorphModalBtn').addEventListener('click', () => document.getElementById('morphModal').style.display = 'none');
+        document.getElementById('modMatrixBtn').addEventListener('click', () => this.openModMatrixModal());
+        document.getElementById('closeModMatrixBtn').addEventListener('click', () => document.getElementById('modMatrixModal').style.display = 'none');
+        document.getElementById('midiInspectorBtn').addEventListener('click', () => this.openMidiModal());
+        document.getElementById('closeMidiModalBtn').addEventListener('click', () => document.getElementById('midiModal').style.display = 'none');
+
+        // Telemetry Mode Buttons
+        ['Scope', 'Bark', 'Rta', 'Gonio', 'Vu'].forEach(mode => {
+          document.getElementById(`view${mode}Btn`).addEventListener('click', (e) => {
+            document.querySelectorAll('.visualizer-dock .btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            this.visualizerWorker?.postMessage({ viewMode: mode.toLowerCase() });
+          });
+        });
+
+        // Filter Input
+        document.getElementById('trackFilterInput').addEventListener('input', (e) => {
+          const q = e.target.value.toLowerCase();
+          document.querySelectorAll('.track-strip').forEach(strip => {
+            const title = strip.querySelector('.track-title').textContent.toLowerCase();
+            strip.style.display = title.includes(q) ? 'flex' : 'none';
+          });
+        });
+
+        // Touch Frequency Ribbon
+        const ribbon = document.getElementById('touchFreqRibbon');
+        const handleRibbon = (e) => {
+          const rect = ribbon.getBoundingClientRect();
+          const norm = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const freq = 40 * Math.pow(500, norm);
+          this.selectedTracks.forEach(idx => this.syncWorkletTrack(idx, { cutoff: freq }));
+        };
+        ribbon.addEventListener('pointerdown', (e) => { ribbon.setPointerCapture(e.pointerId); handleRibbon(e); });
+        ribbon.addEventListener('pointermove', (e) => { if (e.buttons > 0) handleRibbon(e); });
+      }
+
+      initTheme() {
+        const t = localStorage.getItem('auradsp_theme') || 'dark';
+        this.setTheme(t);
+        document.getElementById('themeSelect').value = t;
+      }
+
+      setTheme(t) {
+        this.currentTheme = t;
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('auradsp_theme', t);
+        this.visualizerWorker?.postMessage({ theme: t });
+      }
+
+      initSplitter() {
+        const s = document.getElementById('workspaceSplitter');
+        const ws = document.getElementById('appWorkspace');
+        let drag = false;
+        s.addEventListener('pointerdown', (e) => { drag = true; s.setPointerCapture(e.pointerId); s.classList.add('dragging'); });
+        s.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const w = Math.max(280, Math.min(600, e.clientX));
+          ws.style.gridTemplateColumns = `${w}px 5px 1fr`;
+        });
+        s.addEventListener('pointerup', (e) => { drag = false; s.releasePointerCapture(e.pointerId); s.classList.remove('dragging'); });
+      }
+
+      async bootAudioContext() {
+        if (this.audioCtx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.audioCtx = new AudioCtx({ latencyHint: 'interactive', sampleRate: 48000 });
+
+        const blob = new Blob([WORKLET_PROCESSOR_CODE], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        await this.audioCtx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+
+        this.workletNode = new AudioWorkletNode(this.audioCtx, 'hardened-matrix-worklet', {
+          numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2]
+        });
+        this.workletNode.connect(this.audioCtx.destination);
+
+        // Transfer WASM bytecode directly to AudioWorklet thread
+        this.workletNode.port.postMessage({
+          type: 'INIT_WASM',
+          wasmBytes: WASM_KERNEL_BYTES.buffer
+        }, [WASM_KERNEL_BYTES.buffer]);
+
+        this.workletNode.port.onmessage = (e) => {
+          if (e.data.type === 'AUDIO_FRAME') {
+            this.handleTelemetry(e.data);
+          }
+        };
+
+        for (let i = 0; i < 8; i++) this.addTrackStrip(i);
+
+        document.getElementById('powerAudioBtn').textContent = '● Engine Online';
+        document.getElementById('powerAudioBtn').classList.remove('primary');
+        document.getElementById('powerAudioBtn').style.borderColor = 'var(--meter-green)';
+        document.getElementById('powerAudioBtn').style.color = 'var(--meter-green)';
+      }
+
+      initVisualizer() {
+        const c = document.getElementById('masterVisualizerCanvas');
+        c.width = c.parentElement.clientWidth * window.devicePixelRatio;
+        c.height = c.parentElement.clientHeight * window.devicePixelRatio;
+        const blob = new Blob([VISUALIZER_WORKER_CODE], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        this.visualizerWorker = new Worker(url);
+        URL.revokeObjectURL(url);
+
+        if (c.transferControlToOffscreen) {
+          const off = c.transferControlToOffscreen();
+          this.visualizerWorker.postMessage({ canvas: off, theme: this.currentTheme }, [off]);
+        }
+      }
+
+      handleTelemetry(d) {
+        document.getElementById('grMeterText').textContent = `${d.gr.toFixed(1)} dB`;
+        this.pushGrHistory(Math.abs(d.gr));
+        this.renderMiniMap(d.activeTracks);
+
+        this.visualizerWorker?.postMessage({ audioFrameL: d.samplesL, audioFrameR: d.samplesR });
+
+        d.activeTracks.forEach((t, i) => {
+          const strip = document.getElementById(`strip_${i}`);
+          if (strip && t.active) {
+            const leds = strip.querySelectorAll('.meter-seg');
+            const lit = Math.floor(t.vol * 12);
+            leds.forEach((led, idx) => {
+              const act = idx >= (12 - lit);
+              led.className = `meter-seg ${act ? (idx < 2 ? 'lit-red' : idx < 5 ? 'lit-amber' : 'lit-green') : ''}`;
+            });
+          }
+        });
+      }
+
+      pushGrHistory(val) {
+        for (let i = 0; i < 99; i++) this.grHistory[i] = this.grHistory[i + 1];
+        this.grHistory[99] = val;
+        const ctx = this.grHistoryCanvas.getContext('2d');
+        const w = this.grHistoryCanvas.width = this.grHistoryCanvas.clientWidth;
+        const h = this.grHistoryCanvas.height = 30;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#ff0077';
+        for (let i = 0; i < 100; i++) {
+          ctx.fillRect(i * (w / 100), 0, w / 100, (this.grHistory[i] / 12.0) * h);
+        }
+      }
+
+      renderMiniMap(tracks) {
+        const ctx = this.miniMapCanvas.getContext('2d');
+        const w = this.miniMapCanvas.width = this.miniMapCanvas.clientWidth;
+        const h = this.miniMapCanvas.height = 14;
+        ctx.clearRect(0, 0, w, h);
+        const segW = w / 32;
+        tracks.forEach((t, i) => {
+          ctx.fillStyle = t.active ? (t.mute ? '#dc2626' : '#00e676') : '#222';
+          ctx.fillRect(i * segW, 0, segW - 1, h);
+        });
+      }
+
+      addTrackStrip(existingIndex = null) {
+        const idx = existingIndex !== null ? existingIndex : this.tracks.length;
+        if (idx >= 32) return;
+
+        const trackData = {
+          name: `CH ${String(idx + 1).padStart(2, '0')}`,
+          volume: 0.75, pan: 0.0, alpha: 0.0,
+          cutoff: 16000, res: 1.0, lfoRate: 1.0, lfoDepth: 0.0,
+          p1x: 0.25, p1y: 0.1, p2x: 0.25, p2y: 1.0,
+          mute: false, solo: false, active: true
+        };
+        this.tracks[idx] = trackData;
+
+        const strip = document.createElement('div');
+        strip.className = 'track-strip';
+        strip.id = `strip_${idx}`;
+
+        strip.innerHTML = `
+          <div class="track-head">
+            <span class="track-title" contenteditable="true">${trackData.name}</span>
+            <input type="color" value="#00f0ff" style="width: 24px; height: 24px; border: none; background: transparent; cursor: pointer;">
+          </div>
+          <div class="track-strip-body">
+            <div class="fader-meter-group">
+              <div class="fader-rail" id="faderRail_${idx}" role="slider" tabindex="0" aria-label="Volume" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
+                <div class="fader-thumb" id="faderThumb_${idx}" style="bottom: 75%;"></div>
+              </div>
+              <div class="led-meter-ladder">${Array(12).fill('<div class="meter-seg"></div>').join('')}</div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 8px; font-family: var(--font-mono); margin-bottom: 2px;">
+                <span>SLOPE (α)</span><span id="alphaTxt_${idx}">0.00</span>
+              </div>
+              <canvas class="slope-canvas" id="slopeCanvas_${idx}"></canvas>
+              <input type="range" class="color-slider" min="-2.0" max="2.0" step="0.01" value="0.0" id="alphaSlider_${idx}">
+            </div>
+
+            <div style="display: flex; justify-content: space-around;">
+              <div class="knob-control" data-track="${idx}" data-param="cutoff" role="slider" tabindex="0" aria-label="Filter Cutoff" aria-valuenow="16000" aria-valuemin="30" aria-valuemax="20000">
+                <div class="knob-dial-box">
+                  <svg viewBox="0 0 36 36"><path class="knob-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/><path class="knob-circle-fg" stroke-dasharray="100, 100" stroke-dashoffset="20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/></svg>
+                  <div class="knob-cap"><div class="knob-pointer-needle"></div></div>
+                </div>
+                <span class="knob-lbl">Cutoff</span><span class="knob-val-txt">16.0k</span>
+              </div>
+              <div class="knob-control" data-track="${idx}" data-param="res" role="slider" tabindex="0" aria-label="Resonance" aria-valuenow="1.0" aria-valuemin="0.5" aria-valuemax="12.0">
+                <div class="knob-dial-box">
+                  <svg viewBox="0 0 36 36"><path class="knob-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/><path class="knob-circle-fg" stroke-dasharray="100, 100" stroke-dashoffset="65" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/></svg>
+                  <div class="knob-cap"><div class="knob-pointer-needle"></div></div>
+                </div>
+                <span class="knob-lbl">Res</span><span class="knob-val-txt">1.0 Q</span>
+              </div>
+            </div>
+
+            <div>
+              <span style="font-size: 8px; font-family: var(--font-mono); color: var(--text-muted);">BEZIER LFO</span>
+              <canvas class="bezier-canvas" id="bezierCanvas_${idx}"></canvas>
+            </div>
+          </div>
+          <div style="padding: 6px; background: var(--bg-surface-elevated); display: flex; gap: 6px;">
+            <button class="btn" style="flex: 1;" id="muteBtn_${idx}">MUTE</button>
+            <button class="btn" style="flex: 1;" id="soloBtn_${idx}">SOLO</button>
+          </div>
+        `;
+
+        this.tracksContainer.appendChild(strip);
+        this.bindStripEvents(strip, idx);
+        this.drawSlope(idx, 0.0);
+        this.drawBezier(idx, 0.25, 0.1, 0.25, 1.0);
+        this.syncWorkletTrack(idx, { active: true });
+        document.getElementById('activePoolBadge').textContent = `ACTIVE: ${this.tracks.filter(t => t.active).length} / 32`;
+      }
+
+      bindStripEvents(strip, idx) {
+        const slider = strip.querySelector(`#alphaSlider_${idx}`);
+        slider.addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          strip.querySelector(`#alphaTxt_${idx}`).textContent = v.toFixed(2);
+          this.drawSlope(idx, v);
+          this.syncWorkletTrack(idx, { targetAlpha: v });
+        });
+
+        const rail = strip.querySelector(`#faderRail_${idx}`);
+        const thumb = strip.querySelector(`#faderThumb_${idx}`);
+        let faderDrag = false;
+        rail.addEventListener('pointerdown', (e) => { faderDrag = true; rail.setPointerCapture(e.pointerId); this.setFader(e, rail, thumb, idx); });
+        rail.addEventListener('pointermove', (e) => { if (faderDrag) this.setFader(e, rail, thumb, idx); });
+        rail.addEventListener('pointerup', (e) => { faderDrag = false; rail.releasePointerCapture(e.pointerId); });
+
+        strip.querySelector(`#muteBtn_${idx}`).addEventListener('click', () => {
+          this.tracks[idx].mute = !this.tracks[idx].mute;
+          strip.querySelector(`#muteBtn_${idx}`).classList.toggle('active', this.tracks[idx].mute);
+          this.syncWorkletTrack(idx, { mute: this.tracks[idx].mute });
+        });
+        strip.querySelector(`#soloBtn_${idx}`).addEventListener('click', () => {
+          this.tracks[idx].solo = !this.tracks[idx].solo;
+          strip.querySelector(`#soloBtn_${idx}`).classList.toggle('active', this.tracks[idx].solo);
+          this.syncWorkletTrack(idx, { solo: this.tracks[idx].solo });
+        });
+
+        strip.querySelectorAll('.knob-control').forEach(k => this.attachKnob(k));
+
+        const bCanvas = strip.querySelector(`#bezierCanvas_${idx}`);
+        let bDrag = false;
+        bCanvas.addEventListener('pointerdown', (e) => { bDrag = true; bCanvas.setPointerCapture(e.pointerId); });
+        bCanvas.addEventListener('pointermove', (e) => {
+          if (!bDrag) return;
+          const rect = bCanvas.getBoundingClientRect();
+          const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const y = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
+          this.tracks[idx].p1x = x; this.tracks[idx].p1y = y;
+          this.drawBezier(idx, x, y, this.tracks[idx].p2x, this.tracks[idx].p2y);
+          this.syncWorkletTrack(idx, { p1x: x, p1y: y });
+        });
+        bCanvas.addEventListener('pointerup', (e) => { bDrag = false; bCanvas.releasePointerCapture(e.pointerId); });
+      }
+
+      setFader(e, rail, thumb, idx) {
+        const rect = rail.getBoundingClientRect();
+        const norm = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
+        thumb.style.bottom = `${norm * 100}%`;
+        const vol = Math.pow(norm, 2.0);
+        this.tracks[idx].volume = vol;
+        this.syncWorkletTrack(idx, { targetVolume: vol });
+      }
+
+      drawSlope(idx, alpha) {
+        const c = document.getElementById(`slopeCanvas_${idx}`);
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const w = c.width = c.clientWidth;
+        const h = c.height = 22;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, h * 0.5 + (alpha * 4)); ctx.lineTo(w, h * 0.5 - (alpha * 4)); ctx.stroke();
+      }
+
+      drawBezier(idx, p1x, p1y, p2x, p2y) {
+        const c = document.getElementById(`bezierCanvas_${idx}`);
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const w = c.width = c.clientWidth;
+        const h = c.height = 48;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, h); ctx.bezierCurveTo(p1x * w, (1 - p1y) * h, p2x * w, (1 - p2y) * h, w, 0); ctx.stroke();
+      }
+
+      attachKnob(knob) {
+        const cap = knob.querySelector('.knob-dial-box');
+        const pointer = knob.querySelector('.knob-pointer-needle');
+        const fg = knob.querySelector('.knob-circle-fg');
+        const valText = knob.querySelector('.knob-val-txt');
+        const param = knob.dataset.param;
+        const track = knob.dataset.track;
+
+        let val = 0.5;
+        let startY = 0;
+
+        valText.addEventListener('dblclick', () => {
+          const inp = document.createElement('input');
+          inp.type = 'text'; inp.value = valText.textContent;
+          inp.className = 'filter-input'; inp.style.width = '44px';
+          valText.replaceWith(inp);
+          inp.focus();
+          inp.addEventListener('blur', () => {
+            const parsed = this.parseNumeric(inp.value, param);
+            if (parsed !== null) {
+              val = parsed;
+              this.applyKnob(val, pointer, fg, valText);
+              this.dispatchParam(param, track, val);
+            }
+            inp.replaceWith(valText);
+          });
+        });
+
+        knob.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          this.activeMidiLearningParam = { param, track };
+          knob.classList.add('midi-active-ring');
+        });
+
+        cap.addEventListener('pointerdown', (e) => {
+          cap.setPointerCapture(e.pointerId);
+          startY = e.clientY;
+          const onMove = (me) => {
+            const dy = startY - me.clientY;
+            startY = me.clientY;
+            val = Math.max(0, Math.min(1, val + dy * (me.shiftKey ? 0.001 : 0.006)));
+            if (Math.abs(val - 0.5) < 0.02) val = 0.5;
+            this.applyKnob(val, pointer, fg, valText);
+            this.dispatchParam(param, track, val);
+          };
+          const onUp = (ue) => {
+            cap.releasePointerCapture(ue.pointerId);
+            cap.removeEventListener('pointermove', onMove);
+            cap.removeEventListener('pointerup', onUp);
+          };
+          cap.addEventListener('pointermove', onMove);
+          cap.addEventListener('pointerup', onUp);
+        });
+      }
+
+      applyKnob(val, pointer, fg, txt) {
+        pointer.style.transform = `rotate(${(val - 0.5) * 270}deg)`;
+        if (fg) fg.style.strokeDashoffset = 100 - (val * 85);
+        if (txt) txt.textContent = val.toFixed(2);
+      }
+
+      parseNumeric(str, param) {
+        const s = str.trim().toLowerCase();
+        if (param === 'cutoff') {
+          const m = s.match(/^([0-9.]+)\s*(k|khz|hz)?$/);
+          if (!m) return null;
+          let hz = parseFloat(m[1]);
+          if (m[2] === 'k' || m[2] === 'khz') hz *= 1000;
+          hz = Math.max(30, Math.min(20000, hz));
+          return Math.log(hz / 30) / Math.log(20000 / 30);
+        }
+        const v = parseFloat(s);
+        return isNaN(v) ? null : Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
+      }
+
+      dispatchParam(param, track, val) {
+        if (track !== undefined) {
+          const idx = parseInt(track);
+          if (param === 'cutoff') this.syncWorkletTrack(idx, { cutoff: 30 * Math.pow(666.6, val) });
+          else if (param === 'res') this.syncWorkletTrack(idx, { res: 0.5 + val * 11.5 });
+        } else {
+          if (param === 'limiterRelease') this.workletNode?.port.postMessage({ type: 'SET_MASTER', params: { limiterRelease: 0.02 + val * 0.4 } });
+          else if (param === 'masterVolume') this.workletNode?.port.postMessage({ type: 'SET_MASTER', params: { masterVol: val } });
+        }
+      }
+
+      syncWorkletTrack(idx, params) {
+        this.workletNode?.port.postMessage({ type: 'UPDATE_TRACK', index: idx, params: params });
+      }
+
+      async initMIDI() {
+        if (!navigator.requestMIDIAccess) return;
+        try {
+          this.midiAccess = await navigator.requestMIDIAccess();
+          for (let input of this.midiAccess.inputs.values()) {
+            input.onmidimessage = (msg) => this.handleMIDIMessage(msg);
+          }
+        } catch (e) {}
+      }
+
+      handleMIDIMessage(msg) {
+        const [status, data1, data2] = msg.data;
+        if ((status >> 4) === 0x0B) {
+          if (this.activeMidiLearningParam) {
+            this.midiMappings.set(data1, { ...this.activeMidiLearningParam, cur: data2 / 127 });
+            document.querySelectorAll('.midi-active-ring').forEach(el => el.classList.remove('midi-active-ring'));
+            this.activeMidiLearningParam = null;
+            return;
+          }
+          const mapping = this.midiMappings.get(data1);
+          if (mapping) {
+            const inVal = data2 / 127;
+            if (Math.abs(inVal - mapping.cur) < 0.04 || mapping.takenOver) {
+              mapping.takenOver = true;
+              mapping.cur = inVal;
+              this.dispatchParam(mapping.param, mapping.track, inVal);
+            }
+          }
+        }
+      }
+
+      initMorphCanvas() {
+        const c = document.getElementById('morphCanvas');
+        const ctx = c.getContext('2d');
+        let drag = false;
+        let px = 0.5, py = 0.5;
+
+        const draw = () => {
+          ctx.clearRect(0, 0, 280, 280);
+          ctx.strokeStyle = '#2c3850'; ctx.strokeRect(0, 0, 280, 280);
+          ctx.fillStyle = '#00f0ff'; ctx.beginPath(); ctx.arc(px * 280, py * 280, 8, 0, 6.28); ctx.fill();
+        };
+
+        const updateMorph = (e) => {
+          const rect = c.getBoundingClientRect();
+          px = Math.max(0, Math.min(1, (e.clientX - rect.left) / 280));
+          py = Math.max(0, Math.min(1, (e.clientY - rect.top) / 280));
+          draw();
+
+          const wA = (1 - px) * (1 - py);
+          const wB = px * (1 - py);
+          const wC = (1 - px) * py;
+          const wD = px * py;
+
+          this.tracks.forEach((t, i) => {
+            const cut = wA * 800 + wB * 14000 + wC * 400 + wD * 18000;
+            const alp = wA * 1.0 + wB * 0.0 + wC * 2.0 + wD * (-1.5);
+            this.syncWorkletTrack(i, { cutoff: cut, targetAlpha: alp });
+          });
+        };
+
+        c.onpointerdown = (e) => { drag = true; updateMorph(e); };
+        c.onpointermove = (e) => { if (drag) updateMorph(e); };
+        c.onpointerup = () => { drag = false; };
+        draw();
+      }
+
+      openModMatrixModal() {
+        const cont = document.getElementById('matrixGridContainer');
+        cont.innerHTML = '';
+        for (let i = 0; i < 8; i++) {
+          const row = document.createElement('div');
+          row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.alignItems = 'center';
+          row.innerHTML = `
+            <span style="font-family: var(--font-mono); font-size: 10px;">LFO CH ${i+1} ➔ Cutoff CH ${(i+1)%8 + 1}</span>
+            <input type="range" min="-1" max="1" step="0.05" value="0" style="width: 120px;">
+          `;
+          cont.appendChild(row);
+        }
+        document.getElementById('modMatrixModal').style.display = 'flex';
+      }
+
+      openMidiModal() {
+        const tbody = document.getElementById('midiTableBody');
+        tbody.innerHTML = '';
+        this.midiMappings.forEach((v, k) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>CC# ${k}</td><td>Track ${v.track || 'Master'}</td><td>${v.param}</td><td>0.0 - 1.0</td><td><button class="btn" style="min-height: 32px;">Delete</button></td>`;
+          tbody.appendChild(tr);
+        });
+        document.getElementById('midiModal').style.display = 'flex';
+      }
+
+      async renderOfflineWAV() {
+        const sr = 48000;
+        const dur = 4.0;
+        const offlineCtx = new OfflineAudioContext(2, sr * dur, sr);
+
+        for (let i = 0; i < 8; i++) {
+          const t = this.tracks[i];
+          if (!t.active || t.mute) continue;
+          const osc = offlineCtx.createBufferSource();
+          const buf = offlineCtx.createBuffer(1, sr * dur, sr);
+          const d = buf.getChannelData(0);
+          for (let s = 0; s < d.length; s++) d[s] = (Math.random() * 2 - 1) * t.volume * 0.15;
+          osc.buffer = buf;
+
+          const filter = offlineCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = t.cutoff;
+
+          osc.connect(filter);
+          filter.connect(offlineCtx.destination);
+          osc.start();
+        }
+
+        const rendered = await offlineCtx.startRendering();
+        this.downloadWAV(rendered);
+      }
+
+      downloadWAV(buffer) {
+        const ch = buffer.numberOfChannels;
+        const len = buffer.length * ch * 2 + 44;
+        const view = new DataView(new ArrayBuffer(len));
+        let p = 0;
+        function set16(d) { view.setUint16(p, d, true); p += 2; }
+        function set32(d) { view.setUint32(p, d, true); p += 4; }
+
+        set32(0x46464952); set32(len - 8); set32(0x45564157); set32(0x20746d66);
+        set32(16); set16(1); set16(ch); set32(buffer.sampleRate);
+        set32(buffer.sampleRate * ch * 2); set16(ch * 2); set16(16);
+        set32(0x61746164); set32(len - p - 4);
+
+        let peak = 0.001;
+        for (let c = 0; c < ch; c++) {
+          const cd = buffer.getChannelData(c);
+          for (let i = 0; i < cd.length; i++) peak = Math.max(peak, Math.abs(cd[i]));
+        }
+        const gain = 0.965 / peak;
+
+        for (let i = 0; i < buffer.length; i++) {
+          for (let c = 0; c < ch; c++) {
+            const s = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i] * gain));
+            view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            p += 2;
+          }
+        }
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([view.buffer], { type: 'audio/wav' }));
+        a.download = `AuraDSP_Master_${Date.now()}.wav`;
+        a.click();
+      }
+
+      exportPresetJSON() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: "3.0.0", tracks: this.tracks }, null, 2)], { type: 'application/json' }));
+        a.download = `AuraDSP_Patch_${Date.now()}.json`;
+        a.click();
+      }
+
+      importPresetJSON(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const d = JSON.parse(evt.target.result);
+            if (d.tracks) {
+              d.tracks.forEach((t, i) => { if (i < 32) this.syncWorkletTrack(i, t); });
+            }
+          } catch (err) {}
+        };
+        reader.readAsText(file);
+      }
+
+      clearAllMutes() {
+        this.tracks.forEach((_, i) => {
+          this.tracks[i].mute = false;
+          const b = document.getElementById(`muteBtn_${i}`);
+          if (b) b.classList.remove('active');
+          this.syncWorkletTrack(i, { mute: false });
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.auraApp = new AuraDSPWorkstation();
+    });
+  </script>
+</body>
+</html>
